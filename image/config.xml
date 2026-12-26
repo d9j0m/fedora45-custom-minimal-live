@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<image schemaversion="8.5" name="fedora-live" displayname="Fedora 45 Custom Live">
+    <description type="system">
+        <author>Custom</author>
+        <contact>none</contact>
+        <specification>Fedora 45 live image that boots to a root bash prompt, with the core, standard, and hardware-support groups. Not a Fedora Project image.</specification>
+    </description>
+    <preferences>
+        <version>1.0.0</version>
+        <packagemanager>dnf5</packagemanager>
+        <timezone>UTC</timezone>
+        <release-version>45</release-version>
+        <rpm-excludedocs>true</rpm-excludedocs>
+        <rpm-check-signatures>false</rpm-check-signatures>
+        <type image="iso" primary="true" flags="overlay" filesystem="squashfs"
+              firmware="uefi" eficsm="true" efiparttable="gpt" efifatimagesize="30"
+              hybridpersistent="false" mediacheck="false"
+              volid="F45-LIVE" publisher="Custom" application_id="F45 Custom Live"
+              kernelcmdline="console=tty0 console=ttyS0,115200 plymouth.enable=0 rd.plymouth=0 systemd.unit=multi-user.target">
+            <bootloader name="grub2" timeout="2"/>
+        </type>
+    </preferences>
+    <users>
+        <user name="root" groups="root" home="/root" password="live" pwdformat="plain" shell="/bin/bash"/>
+    </users>
+    <repository type="rpm-md" alias="fedora" imageinclude="true">
+        <source path="https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/"/>
+    </repository>
+    <repository type="rpm-md" alias="updates" imageinclude="true">
+        <source path="https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/"/>
+    </repository>
+    <!-- RPM Fusion is the third-party non-free repo. Fedora does not ship one.
+         Priority 100 loses to Fedora when a package exists in both.
+         The release packages below install the repo files the booted system uses. -->
+    <repository type="rpm-md" alias="rpmfusion-free" priority="100" imageinclude="false">
+        <source path="https://download1.rpmfusion.org/free/fedora/releases/45/Everything/x86_64/os/"/>
+    </repository>
+    <repository type="rpm-md" alias="rpmfusion-free-updates" priority="100" imageinclude="false">
+        <source path="https://download1.rpmfusion.org/free/fedora/updates/45/x86_64/"/>
+    </repository>
+    <repository type="rpm-md" alias="rpmfusion-nonfree" priority="100" imageinclude="false">
+        <source path="https://download1.rpmfusion.org/nonfree/fedora/releases/45/Everything/x86_64/os/"/>
+    </repository>
+    <repository type="rpm-md" alias="rpmfusion-nonfree-updates" priority="100" imageinclude="false">
+        <source path="https://download1.rpmfusion.org/nonfree/fedora/updates/45/x86_64/"/>
+    </repository>
+    <!-- dnf5 is only here so kiwi can install the image. It stays in the root because the bootstrap set is installed into it. -->
+    <packages type="bootstrap" patternType="onlyRequired">
+        <package name="dnf5"/>
+        <package name="filesystem"/>
+        <package name="fedora-release"/>
+    </packages>
+    <!-- plusRecommended is what makes dnf install the default packages in a group.
+         onlyRequired would skip hardware-support entirely and the core defaults. -->
+    <packages type="image" patternType="plusRecommended">
+        <namedCollection name="core"/>
+        <namedCollection name="standard"/>
+        <namedCollection name="hardware-support"/>
+        <!-- Live boot. These are not members of the groups above. -->
+        <package name="kernel"/>
+        <package name="dracut"/>
+        <package name="dracut-config-generic"/>
+        <package name="dracut-kiwi-live"/>
+        <package name="grub2-pc"/>
+        <package name="grub2-pc-modules"/>
+        <package name="grub2-efi-x64"/>
+        <package name="grub2-efi-x64-cdboot"/>
+        <package name="shim-x64"/>
+        <package name="fedora-release"/>
+        <package name="tzdata"/>
+        <package name="vim-enhanced"/>
+        <!-- Group firmware does not include the wired remainder or newer Intel Wi-Fi. -->
+        <package name="linux-firmware"/>
+        <package name="iwlwifi-mld-firmware"/>
+        <!-- Proprietary Broadcom STA driver. akmod-wl compiles it in config.sh. -->
+        <package name="rpmfusion-free-release"/>
+        <package name="rpmfusion-nonfree-release"/>
+        <package name="broadcom-wl"/>
+        <package name="akmod-wl"/>
+        <!-- Not in the groups. wpa_supplicant is pinned so dnf does not select iwd. -->
+        <package name="NetworkManager-wifi"/>
+        <package name="wpa_supplicant"/>
+        <package name="NetworkManager-tui"/>
+        <package name="iw"/>
+        <package name="dmidecode"/>
+        <package name="htop"/>
+        <package name="git"/>
+        <package name="fastfetch"/>
+        <package name="btop"/>
+        <!-- Thunderbolt service. The Apple Gigabit adapter is a tg3 NIC behind the tunnel. -->
+        <package name="bolt"/>
+        <!-- Login shells currently get EDITOR=nano from nano-default-editor. -->
+        <package name="vim-default-editor"/>
+        <!-- Ordinary hardware the groups skip: older sound cards, Atmel USB Wi-Fi, QLogic FastLinQ. -->
+        <package name="alsa-firmware"/>
+        <package name="atmel-firmware"/>
+        <package name="qed-firmware"/>
+    </packages>
+    <!-- The live kernel is fixed, so the compiler used to build wl does not stay. -->
+    <packages type="uninstall">
+        <package name="akmod-wl"/>
+    </packages>
+</image>
