@@ -10,7 +10,8 @@
         <packagemanager>dnf5</packagemanager>
         <timezone>UTC</timezone>
         <release-version>45</release-version>
-        <rpm-excludedocs>true</rpm-excludedocs>
+        <!-- false so man pages are installed. rpm treats them as documentation. -->
+        <rpm-excludedocs>false</rpm-excludedocs>
         <rpm-check-signatures>false</rpm-check-signatures>
         <type image="iso" primary="true" flags="overlay" filesystem="squashfs"
               firmware="uefi" eficsm="true" efiparttable="gpt" efifatimagesize="30"

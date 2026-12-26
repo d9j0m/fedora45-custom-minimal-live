@@ -26,6 +26,8 @@ Do not add a `<locale>` element. The schema rejects `C.UTF-8`. `config.sh` write
 
 `rpm-check-signatures` stays false. The RPM Fusion packages fail the build when signature checking is on.
 
+`rpm-excludedocs` stays false. Setting it true drops man pages, because rpm treats them as documentation. `man-db` and `man-pages` already come from the package groups.
+
 `wpa_supplicant` is listed on purpose. `NetworkManager-wifi` can pull in `iwd` instead, and this image uses NetworkManager with `wpa_supplicant`.
 
 `akmod-wl` compiles `wl.ko` for the kernel inside the image. The uninstall section then removes the compiler. `config.sh` fails the build if `wl.ko*` is missing. The file `broadcom-wl` installs as a blacklist is overwritten so `brcmfmac`, `brcmsmac`, and `b43` stay available. `wl` is unsigned and does not load when UEFI Secure Boot is on. `dracut-config-generic` stays an explicit package.

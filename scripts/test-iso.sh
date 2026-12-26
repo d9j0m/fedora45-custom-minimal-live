@@ -101,6 +101,7 @@ cmd = (
     "echo TG3=$(find /lib/modules -name 'tg3.ko*' -print -quit); "
     "echo TG3FW=$(find /usr/lib/firmware/tigon -name 'tg3.bin*' -print -quit); "
     "echo TURKS=$(find /usr/lib/firmware/radeon -name 'TURKS_pfp.bin*' -print -quit); "
+    "echo MAN=$(man -w ls || true); "
     "echo KMS=$(systemctl show -P ExecStart kmsconvt@tty1.service); "
     "cat /etc/os-release\n"
 ).encode()
@@ -157,6 +158,7 @@ with open(log_path, "wb") as log:
                 and re.search(r"TG3=/lib/modules/\S+/tg3\.ko\S*", tail)
                 and re.search(r"TG3FW=/usr/lib/firmware/tigon/tg3\.bin\S*", tail)
                 and re.search(r"TURKS=/usr/lib/firmware/radeon/TURKS_pfp\.bin\S*", tail)
+                and re.search(r"MAN=/usr/share/man/man1/ls\.1\S*", tail)
                 and "login -p -f root" in tail
                 and "Fedora" in tail
             )
