@@ -63,6 +63,31 @@ cat > /usr/lib/modprobe.d/broadcom-wl-blacklist.conf << 'EOF'
 #   modprobe wl
 EOF
 
+# BCM4360 (14e4:43a0), the 2015 MacBook Air wifi chip, is claimed by bcma.
+# bcma does not run that chip. wl does. Hand this ID to wl and leave every
+# other Broadcom chip on the in-tree driver.
+install -d /usr/lib/udev
+cat > /usr/lib/udev/bcm4360-wl.sh << 'EOF'
+#!/bin/bash
+dev=$1
+/sbin/modprobe wl || exit 0
+sys=/sys/bus/pci/devices/$dev
+if [[ -e $sys/driver ]]; then
+    drv=$(basename "$(readlink "$sys/driver")")
+    if [[ $drv != wl ]]; then
+        echo "$dev" > "$sys/driver/unbind"
+    fi
+fi
+if [[ ! -e /sys/bus/pci/drivers/wl/$dev ]]; then
+    echo wl > "$sys/driver_override"
+    echo "$dev" > /sys/bus/pci/drivers/wl/bind
+fi
+EOF
+chmod 755 /usr/lib/udev/bcm4360-wl.sh
+cat > /usr/lib/udev/rules.d/90-bcm4360-wl.rules << 'EOF'
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x14e4", ATTR{device}=="0x43a0", RUN+="/usr/lib/udev/bcm4360-wl.sh %k"
+EOF
+
 if [[ -f /etc/selinux/config ]]; then
     sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
     sed -i 's/^SELINUXTYPE=.*/SELINUXTYPE=targeted/' /etc/selinux/config
@@ -100,6 +125,8 @@ if command -v restorecon >/dev/null 2>&1; then
         /etc/systemd/system/serial-getty@ttyS0.service.d \
         /etc/systemd/system/kmsconvt@.service.d \
         /usr/lib/modprobe.d/broadcom-wl-blacklist.conf \
+        /usr/lib/udev/bcm4360-wl.sh \
+        /usr/lib/udev/rules.d/90-bcm4360-wl.rules \
         /usr/lib/firmware/b43 \
         /etc/environment /etc/profile.d/zz-editor.sh \
         /etc/udev/rules.d/90-thunderbolt-authorize.rules \

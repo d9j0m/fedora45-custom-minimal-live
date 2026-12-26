@@ -32,6 +32,8 @@ Do not add a `<locale>` element. The schema rejects `C.UTF-8`. `config.sh` write
 
 `akmod-wl` compiles `wl.ko` for the kernel inside the image. The uninstall section then removes the compiler. `config.sh` fails the build if `wl.ko*` is missing. The file `broadcom-wl` installs as a blacklist is overwritten so `brcmfmac`, `brcmsmac`, and `b43` stay available. `wl` is unsigned and does not load when UEFI Secure Boot is on. `dracut-config-generic` stays an explicit package.
 
+BCM4360 (`14e4:43a0`, the 2015 MacBook Air) is not a missing package. `broadcom-wl` is already installed. The kernel's `bcma` driver claims that PCI ID and does not run the radio. `/usr/lib/udev/bcm4360-wl.sh` gives that one ID to `wl`. Do not restore a global blacklist of `b43` or `bcma`. Other Broadcom chips still need the in-tree drivers.
+
 `b43-fwcutter -w` must be given `usr/lib/firmware`, not `usr/lib/firmware/b43`. The tool creates the `b43` directory itself. A wrong `-w` produces `b43/b43/`. The files that matter are `ucode15.fw` (35512 bytes), `lp0initvals15.fw`, and `lp0bsinitvals15.fw`. Fedora does not ship them. Do not vendor the tarball or the extracted files.
 
 ## Runtime choices
