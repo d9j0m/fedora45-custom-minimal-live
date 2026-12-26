@@ -12,8 +12,8 @@ if [[ ! -f "$iso" ]]; then
     exit 1
 fi
 
-if ! grep -a -q 'menuentry "Fedora 45 Custom Live"' "$iso"; then
-    echo "GRUB menu entry is not Fedora 45 Custom Live" >&2
+if ! grep -a -q 'menuentry "Fedora 45 Minimal Live"' "$iso"; then
+    echo "GRUB menu entry is not Fedora 45 Minimal Live" >&2
     exit 1
 fi
 
@@ -102,7 +102,7 @@ cmd = (
     "echo TG3FW=$(find /usr/lib/firmware/tigon -name 'tg3.bin*' -print -quit); "
     "echo TURKS=$(find /usr/lib/firmware/radeon -name 'TURKS_pfp.bin*' -print -quit); "
     "echo MAN=$(man -w ls || true); "
-    "echo BCM4360=$(test -x /usr/lib/udev/bcm4360-wl.sh && echo yes); "
+    "echo BCM4360=$(grep -qx 'blacklist bcma' /usr/lib/modprobe.d/bcm4360.conf && ! grep -q '^blacklist b43' /usr/lib/modprobe.d/bcm4360.conf /usr/lib/modprobe.d/broadcom-wl-blacklist.conf && test ! -e /usr/lib/udev/bcm4360-wl.sh && echo yes); "
     "echo KMS=$(systemctl show -P ExecStart kmsconvt@tty1.service); "
     "cat /etc/os-release\n"
 ).encode()

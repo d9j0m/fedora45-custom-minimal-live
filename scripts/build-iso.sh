@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the Fedora 45 custom live ISO with kiwi-ng.
+# Build the Fedora 45 Minimal Live ISO with kiwi-ng.
 #
 # kiwi-ng runs inside a KVM box (the upstream "fedora" box). The box is a
 # build sandbox. The host does not need kiwi installed. The ISO contents

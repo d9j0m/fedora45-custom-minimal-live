@@ -55,37 +55,21 @@ done
 
 # The STA package blacklists brcmfmac, brcmsmac, and b43. Those drivers
 # cover chips wl does not. wl still autoloads for ids only it claims.
+# bcma is the exception: see bcm4360.conf. Do not unbind a bound driver
+# from udev. That panic'd the 2015 MacBook Air before the shell started.
 cat > /usr/lib/modprobe.d/broadcom-wl-blacklist.conf << 'EOF'
-# In-tree Broadcom drivers stay enabled.
-# wl is installed for the STA chips those drivers do not support.
-# To force wl for this boot:
-#   modprobe -r brcmfmac brcmsmac b43 b43legacy bcma ssb
-#   modprobe wl
+# In-tree Broadcom drivers stay enabled, except bcma.
+# b43 and ssb stay available for the BCM4312.
 EOF
 
 # BCM4360 (14e4:43a0), the 2015 MacBook Air wifi chip, is claimed by bcma.
-# bcma does not run that chip. wl does. Hand this ID to wl and leave every
-# other Broadcom chip on the in-tree driver.
-install -d /usr/lib/udev
-cat > /usr/lib/udev/bcm4360-wl.sh << 'EOF'
-#!/bin/bash
-dev=$1
-/sbin/modprobe wl || exit 0
-sys=/sys/bus/pci/devices/$dev
-if [[ -e $sys/driver ]]; then
-    drv=$(basename "$(readlink "$sys/driver")")
-    if [[ $drv != wl ]]; then
-        echo "$dev" > "$sys/driver/unbind"
-    fi
-fi
-if [[ ! -e /sys/bus/pci/drivers/wl/$dev ]]; then
-    echo wl > "$sys/driver_override"
-    echo "$dev" > /sys/bus/pci/drivers/wl/bind
-fi
-EOF
-chmod 755 /usr/lib/udev/bcm4360-wl.sh
-cat > /usr/lib/udev/rules.d/90-bcm4360-wl.rules << 'EOF'
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x14e4", ATTR{device}=="0x43a0", RUN+="/usr/lib/udev/bcm4360-wl.sh %k"
+# bcma binds that id and does not run the radio. Blacklist it so the
+# alias lookup loads wl while the device is still unbound.
+# Do not blacklist b43 or ssb. brcmsmac needs bcma, so a BCM4331
+# (2012 MacBook Pro) falls through to wl as well.
+install -d /usr/lib/modprobe.d
+cat > /usr/lib/modprobe.d/bcm4360.conf << 'EOF'
+blacklist bcma
 EOF
 
 if [[ -f /etc/selinux/config ]]; then
@@ -112,8 +96,8 @@ cat > /etc/udev/rules.d/90-thunderbolt-authorize.rules << 'EOF'
 ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{authorized}="1"
 EOF
 
-printf '%s\n\n' 'Fedora 45 custom live' > /etc/issue
-printf '%s\n' 'Fedora 45 custom live shell.' > /etc/motd
+printf '%s\n\n' 'Fedora 45 Minimal Live' > /etc/issue
+printf '%s\n' 'Fedora 45 Minimal Live shell.' > /etc/motd
 
 # image/root overlays b43 firmware cut from Broadcom driver 5.100.138.
 # b43-openfwwf does not ship ucode15, which LP-PHY cards need.
@@ -125,8 +109,7 @@ if command -v restorecon >/dev/null 2>&1; then
         /etc/systemd/system/serial-getty@ttyS0.service.d \
         /etc/systemd/system/kmsconvt@.service.d \
         /usr/lib/modprobe.d/broadcom-wl-blacklist.conf \
-        /usr/lib/udev/bcm4360-wl.sh \
-        /usr/lib/udev/rules.d/90-bcm4360-wl.rules \
+        /usr/lib/modprobe.d/bcm4360.conf \
         /usr/lib/firmware/b43 \
         /etc/environment /etc/profile.d/zz-editor.sh \
         /etc/udev/rules.d/90-thunderbolt-authorize.rules \

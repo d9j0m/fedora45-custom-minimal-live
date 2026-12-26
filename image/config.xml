@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<image schemaversion="8.5" name="fedora-live" displayname="Fedora 45 Custom Live">
+<image schemaversion="8.5" name="fedora-live" displayname="Fedora 45 Minimal Live">
     <description type="system">
         <author>Custom</author>
         <contact>none</contact>
@@ -16,7 +16,7 @@
         <type image="iso" primary="true" flags="overlay" filesystem="squashfs"
               firmware="uefi" eficsm="true" efiparttable="gpt" efifatimagesize="30"
               hybridpersistent="false" mediacheck="false"
-              volid="F45-LIVE" publisher="Custom" application_id="F45 Custom Live"
+              volid="F45-LIVE" publisher="Custom" application_id="F45 Minimal Live"
               kernelcmdline="console=tty0 console=ttyS0,115200 plymouth.enable=0 rd.plymouth=0 systemd.unit=multi-user.target">
             <bootloader name="grub2" timeout="2"/>
         </type>

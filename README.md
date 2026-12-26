@@ -1,8 +1,8 @@
-# Fedora 45 custom minimal live image
+# Fedora 45 Minimal Live
 
 A [kiwi-ng](https://osinside.github.io/kiwi/) description for a Fedora 45 live ISO that boots to a root bash prompt. There is no installer. This is not a Fedora Project image and not a Fedora Spin. Build choices that are easy to undo by mistake are in [AGENTS.md](AGENTS.md).
 
-The GRUB menu reads **Fedora 45 Custom Live**. The hostname is `live`. Root has no password and is logged in on the screen and on the serial console. `sshd` stays off because that password is empty. SELinux is enforcing. Man pages are installed, so `man` works.
+The GRUB menu reads **Fedora 45 Minimal Live**. The hostname is `live`. Root has no password and is logged in on the screen and on the serial console. `sshd` stays off because that password is empty. SELinux is enforcing. Man pages are installed, so `man` works.
 
 ## What another Linux host needs
 
@@ -44,4 +44,4 @@ podman run --rm -it --device /dev/kvm --security-opt label=disable \
 
 Leave QEMU with Ctrl-a, then x.
 
-Write the ISO to a USB disk with `dd` to boot real hardware. The image is BIOS and UEFI. Wi-Fi still needs an SSID after the firmware loads. `broadcom-wl` is built for the image kernel and the compiler is removed. In-tree Broadcom drivers stay enabled. The 2015 MacBook Air wireless chip is a Broadcom BCM4360 (`14e4:43a0`). No extra package covers it. `bcma` claims that ID and does not run the radio, so a udev rule hands that ID to `wl`. To force the STA driver for one boot: `modprobe -r brcmfmac brcmsmac b43 b43legacy bcma ssb` and then `modprobe wl`. The `wl` module is unsigned, so it does not load when UEFI Secure Boot is on.
+Write the ISO to a USB disk with `dd` to boot real hardware. The image is BIOS and UEFI. Wi-Fi still needs an SSID after the firmware loads. `broadcom-wl` is built for the image kernel and the compiler is removed. In-tree Broadcom drivers stay enabled, except `bcma`. The 2015 MacBook Air wireless chip is a Broadcom BCM4360 (`14e4:43a0`). No extra package covers it. `bcma` claims that ID and does not run the radio. Taking the device away from `bcma` after it has bound panics that machine, so `bcma` is blacklisted and `wl` binds when the card is probed. `b43` stays available for the BCM4312. A chip that uses `bcma` as its bus, such as a 2012 MacBook Pro BCM4331, also gets `wl`. The `wl` module is unsigned, so it does not load when UEFI Secure Boot is on.
