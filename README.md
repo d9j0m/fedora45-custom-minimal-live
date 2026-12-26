@@ -1,6 +1,6 @@
 # Fedora 45 custom minimal live image
 
-A [kiwi-ng](https://osinside.github.io/kiwi/) description for a Fedora 45 live ISO that boots to a root bash prompt. There is no installer. This is not a Fedora Project image and not a Fedora Spin.
+A [kiwi-ng](https://osinside.github.io/kiwi/) description for a Fedora 45 live ISO that boots to a root bash prompt. There is no installer. This is not a Fedora Project image and not a Fedora Spin. Build choices that are easy to undo by mistake are in [AGENTS.md](AGENTS.md).
 
 The GRUB menu reads **Fedora 45 Custom Live**. The hostname is `live`. Root has no password and is logged in on the screen and on the serial console. `sshd` stays off because that password is empty. SELinux is enforcing.
 
